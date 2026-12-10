@@ -1,0 +1,6 @@
+{
+  "name": "TabCraft — 自然な運指のギターTAB譜変換",
+  "description": "入力した音階やメロディを、左手の指の位置やポジション移動が自然で弾きやすいギターTAB譜・運指ガイドに自動変換するスタジオツール。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
