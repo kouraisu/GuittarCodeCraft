@@ -399,6 +399,53 @@
         box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
       }
 
+      .strum-custom-pill {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 6px;
+        overflow: hidden;
+        flex-shrink: 0;
+        transition: background-color 0.15s, box-shadow 0.15s;
+      }
+
+      .strum-custom-pill.active {
+        background: var(--bg-surface);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+      }
+
+      .strum-custom-select {
+        padding: 6px 6px 6px 10px;
+        min-height: 34px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-sub);
+        white-space: nowrap;
+      }
+
+      .strum-custom-pill.active .strum-custom-select {
+        color: var(--text-main);
+        font-weight: 600;
+      }
+
+      .strum-custom-del-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 26px;
+        min-height: 30px;
+        padding: 0 6px 0 4px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #94a3b8;
+        border-radius: 0 6px 6px 0;
+        transition: color 0.12s, background-color 0.12s;
+      }
+
+      .strum-custom-del-btn:hover {
+        color: #b91c1c;
+        background: #fee2e2;
+      }
+
       .select-input {
         min-height: 40px;
         border: 1px solid var(--border-strong);
@@ -1255,6 +1302,11 @@
       .strum-step-btn.tok-pick { background: #fffbeb; border-color: #fde68a; color: #b45309; }
       .strum-step-btn.tok-rest { background: #f8fafc; color: #94a3b8; }
 
+      .strum-step-btn.inactive-tail {
+        opacity: 0.42;
+        border-style: dashed;
+      }
+
       .custom-strum-saved-row {
         display: flex;
         flex-wrap: wrap;
@@ -1275,14 +1327,18 @@
 
       .custom-strum-chip-del {
         color: #b91c1c;
-        font-weight: 700;
-        font-size: 12px;
-        padding: 2px 4px;
-        border-radius: 4px;
+        font-weight: 600;
+        font-size: 11px;
+        padding: 3px 7px;
+        border-radius: 6px;
+        border: 1px solid #fecaca;
+        background: #ffffff;
+        transition: background-color 0.12s, border-color 0.12s;
       }
 
       .custom-strum-chip-del:hover {
         background: #fee2e2;
+        border-color: #fca5a5;
       }
     </style>
   </head>
@@ -1335,12 +1391,23 @@
             <input
               id="tempo-slider"
               type="range"
-              min="50"
-              max="190"
+              min="40"
+              max="240"
               step="2"
               value="108"
               class="tempo-slider"
             />
+          </div>
+
+          <div class="playback-divider" aria-hidden="true"></div>
+
+          <div class="tempo-group">
+            <span style="white-space: nowrap">切替:</span>
+            <div id="switch-ratio-group" class="segmented" role="group" aria-label="音・コードの切り替え位置">
+              <button type="button" id="btn-switch-full" class="seg-btn active" data-ratio="1">標準 (1小節)</button>
+              <button type="button" id="btn-switch-half" class="seg-btn" data-ratio="0.5">半分で切替 (2倍速)</button>
+              <button type="button" id="btn-switch-quarter" class="seg-btn" data-ratio="0.25">1/4で切替 (4倍速)</button>
+            </div>
           </div>
 
           <div class="playback-divider" aria-hidden="true"></div>
@@ -2065,7 +2132,7 @@
             };
           }
 
-          function playChord(frets, tuning, tone = 'acoustic', strumStyleOrPattern = 'down', bpm = 108) {
+          function playChord(frets, tuning, tone = 'acoustic', strumStyleOrPattern = 'down', bpm = 108, switchRatio = 1) {
             const c = unlock();
             if (!c) return;
             applyToneEQ(tone);
@@ -2109,7 +2176,8 @@
             const midHighNote = soundedLowToHigh[Math.max(0, soundedLowToHigh.length - 2)];
             const highNote = soundedLowToHigh[soundedLowToHigh.length - 1];
 
-            patternDef.steps.forEach((tok, slot) => {
+            const activeStepCount = Math.max(1, Math.round(patternDef.steps.length * (switchRatio || 1)));
+            patternDef.steps.slice(0, activeStepCount).forEach((tok, slot) => {
               if (!tok || tok === '-') return;
               const when = t0 + slot * slotSec;
               const isBeatHead = slot % slotsPerBeat === 0;
@@ -3486,6 +3554,7 @@
           activeStepIndex: 0,
           activeChordIndex: 0,
           tempoBpm: 108,
+          switchRatio: 1, // 1 | 0.5 | 0.25
           isPlaying: false,
           playTimer: null,
           lastConversion: null,
@@ -3505,6 +3574,10 @@
           btnNextNote: document.getElementById('btn-next-note'),
           tempoSlider: document.getElementById('tempo-slider'),
           tempoLabel: document.getElementById('tempo-label'),
+          switchRatioGroup: document.getElementById('switch-ratio-group'),
+          btnSwitchFull: document.getElementById('btn-switch-full'),
+          btnSwitchHalf: document.getElementById('btn-switch-half'),
+          btnSwitchQuarter: document.getElementById('btn-switch-quarter'),
           btnModeMelody: document.getElementById('btn-mode-melody'),
           btnModeChord: document.getElementById('btn-mode-chord'),
           strumPatternGroup: document.getElementById('strum-pattern-group'),
@@ -3622,7 +3695,8 @@
             tuning,
             state.tone,
             pat,
-            state.tempoBpm
+            state.tempoBpm,
+            state.switchRatio
           );
         }
 
@@ -3638,11 +3712,12 @@
             let idx = Math.min(state.activeChordIndex, cSteps.length - 1);
             state.activeChordIndex = idx;
             renderDynamicViews();
+            GuitarAudio.stopAll();
             playActiveChordStep(idx);
 
             const pat = getStrumPattern(state.chordStrumStyle);
-            const beatsPerChord = pat ? pat.beats : 4;
-            const intervalMs = Math.round((60 / state.tempoBpm) * beatsPerChord * 1000);
+            const beatsPerChord = (pat ? pat.beats : 4) * state.switchRatio;
+            const intervalMs = Math.max(120, Math.round((60 / state.tempoBpm) * beatsPerChord * 1000));
             state.playTimer = setInterval(() => {
               idx += 1;
               if (idx >= cSteps.length) {
@@ -3653,6 +3728,7 @@
               }
               state.activeChordIndex = idx;
               renderDynamicViews();
+              GuitarAudio.stopAll();
               playActiveChordStep(idx);
             }, intervalMs);
             return;
@@ -3671,7 +3747,7 @@
           renderDynamicViews();
           GuitarAudio.playNote(steps[idx].note.midi, steps[idx].stringIndex, state.tone);
 
-          const intervalMs = Math.round((60 / state.tempoBpm) * 1000);
+          const intervalMs = Math.max(90, Math.round((60 / state.tempoBpm) * state.switchRatio * 1000));
           state.playTimer = setInterval(() => {
             idx += 1;
             if (idx >= steps.length) {
@@ -3921,7 +3997,8 @@
               tuningId: typeof item.tuningId === 'string' && TUNINGS[item.tuningId] ? item.tuningId : 'standard',
               style: typeof item.style === 'string' ? item.style : 'low',
               chordStrumStyle: typeof item.chordStrumStyle === 'string' && item.chordStrumStyle ? item.chordStrumStyle : 'strum8',
-              tempoBpm: Math.max(50, Math.min(180, Number(item.tempoBpm) || 108)),
+              tempoBpm: Math.max(40, Math.min(240, Number(item.tempoBpm) || 108)),
+              switchRatio: item.switchRatio === 0.5 || item.switchRatio === 0.25 ? item.switchRatio : 1,
               updatedAt: Number(item.updatedAt) || Date.now(),
             }));
         }
@@ -3987,17 +4064,54 @@
           els.customStrumFeedback.appendChild(div);
         }
 
+        function deleteCustomStrumPattern(strumId) {
+          const target = state.customStrums.find((x) => x.id === strumId);
+          if (!target) return;
+          state.customStrums = state.customStrums.filter((x) => x.id !== strumId);
+          if (state.chordStrumStyle === strumId) {
+            state.chordStrumStyle = 'strum8';
+          }
+          persistCustomStrums();
+          renderToolbarStates();
+          renderCustomStrumEditor();
+          setCustomStrumFeedback('success', `「${target.label}」を削除しました`);
+        }
+
         function renderStrumPatternButtons() {
           if (!els.strumPatternButtons) return;
           els.strumPatternButtons.innerHTML = '';
           const all = [...BUILT_IN_STRUMS, ...state.customStrums];
           all.forEach((pat) => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = `seg-btn${pat.id === state.chordStrumStyle ? ' active' : ''}`;
-            b.dataset.strum = pat.id;
-            b.textContent = pat.isCustom ? `★ ${pat.label}` : pat.label;
-            els.strumPatternButtons.appendChild(b);
+            if (pat.isCustom) {
+              const isActive = pat.id === state.chordStrumStyle;
+              const pill = document.createElement('div');
+              pill.className = `strum-custom-pill${isActive ? ' active' : ''}`;
+
+              const selBtn = document.createElement('button');
+              selBtn.type = 'button';
+              selBtn.className = 'strum-custom-select';
+              selBtn.dataset.strum = pat.id;
+              selBtn.textContent = `★ ${pat.label}`;
+
+              const delBtn = document.createElement('button');
+              delBtn.type = 'button';
+              delBtn.className = 'strum-custom-del-btn';
+              delBtn.dataset.deleteStrum = pat.id;
+              delBtn.title = `「${pat.label}」を削除`;
+              delBtn.setAttribute('aria-label', `マイ弾き方「${pat.label}」を削除`);
+              delBtn.textContent = '×';
+
+              pill.appendChild(selBtn);
+              pill.appendChild(delBtn);
+              els.strumPatternButtons.appendChild(pill);
+            } else {
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.className = `seg-btn${pat.id === state.chordStrumStyle ? ' active' : ''}`;
+              b.dataset.strum = pat.id;
+              b.textContent = pat.label;
+              els.strumPatternButtons.appendChild(b);
+            }
           });
         }
 
@@ -4035,15 +4149,17 @@
           const subLabels8 = ['1', '&', '2', '&', '3', '&', '4', '&'];
           const subLabels16 = ['1', 'e', '&', 'a', '2', 'e', '&', 'a', '3', 'e', '&', 'a', '4', 'e', '&', 'a'];
           const labels = is16 ? subLabels16 : subLabels8;
+          const activeCutoff = Math.max(1, Math.round(state.customStrumDraft.steps.length * state.switchRatio));
 
           state.customStrumDraft.steps.forEach((tok, idx) => {
             const info = STRUM_TOKENS[tok] || STRUM_TOKENS['-'];
             const isBeatStart = idx % slotsPerBeat === 0;
+            const isTailInactive = state.switchRatio < 1 && idx >= activeCutoff;
             const b = document.createElement('button');
             b.type = 'button';
-            b.className = `strum-step-btn ${info.cls}${isBeatStart ? ' beat-start' : ''}`;
+            b.className = `strum-step-btn ${info.cls}${isBeatStart ? ' beat-start' : ''}${isTailInactive ? ' inactive-tail' : ''}`;
             b.dataset.stepIdx = String(idx);
-            b.setAttribute('aria-label', `${labels[idx]}: ${info.label}`);
+            b.setAttribute('aria-label', `${labels[idx]}: ${info.label}${isTailInactive ? ' (切替位置以降のため再生対象外)' : ''}`);
             b.innerHTML = `<span class="strum-step-beat">${labels[idx]}</span><span class="strum-step-tok">${info.symbol}</span>`;
             b.addEventListener('click', () => {
               let nextTok = tok;
@@ -4095,16 +4211,10 @@
               const delBtn = document.createElement('button');
               delBtn.type = 'button';
               delBtn.className = 'custom-strum-chip-del';
-              delBtn.textContent = '×';
-              delBtn.setAttribute('aria-label', `${cs.label} を削除`);
+              delBtn.textContent = '削除';
+              delBtn.setAttribute('aria-label', `マイ弾き方「${cs.label}」を削除`);
               delBtn.addEventListener('click', () => {
-                state.customStrums = state.customStrums.filter((x) => x.id !== cs.id);
-                if (state.chordStrumStyle === cs.id) {
-                  state.chordStrumStyle = 'strum8';
-                }
-                persistCustomStrums();
-                renderToolbarStates();
-                renderCustomStrumEditor();
+                deleteCustomStrumPattern(cs.id);
               });
 
               chip.appendChild(loadBtn);
@@ -4231,13 +4341,14 @@
 
             const patObj = getStrumPattern(item.chordStrumStyle);
             const strumLabel = patObj ? patObj.label : '8ビート';
+            const switchTag = item.switchRatio === 0.5 ? ' · 半分(2拍)切替' : item.switchRatio === 0.25 ? ' · 1/4(1拍)切替' : '';
             const capoLabel = item.capoFret > 0
               ? `Capo ${item.capoFret}F (${item.capoInputMode === 'shape' ? '形優先' : '実音'})`
               : 'カポなし';
             const tuningName = TUNINGS[item.tuningId] ? TUNINGS[item.tuningId].name.split(' ')[0] : 'スタンダード';
             const metaEl = document.createElement('span');
             metaEl.className = 'saved-chord-meta';
-            metaEl.textContent = `${capoLabel} · ${tuningName} · ${strumLabel} · ${item.tempoBpm} BPM`;
+            metaEl.textContent = `${capoLabel} · ${tuningName} · ${strumLabel}${switchTag} · ${item.tempoBpm} BPM`;
 
             loadBtn.appendChild(titleEl);
             loadBtn.appendChild(chordsEl);
@@ -4253,11 +4364,13 @@
               state.style = item.style;
               state.chordStrumStyle = item.chordStrumStyle;
               state.tempoBpm = item.tempoBpm;
+              state.switchRatio = item.switchRatio || 1;
               els.tempoSlider.value = String(item.tempoBpm);
               els.tempoLabel.textContent = `${item.tempoBpm} BPM`;
               state.lockedChordPositions = {};
               state.activeChordIndex = 0;
               recomputeChordAndRender();
+              renderCustomStrumEditor();
               setSaveFeedback('success', `「${item.name}」を読み込みました`);
             });
 
@@ -4300,6 +4413,7 @@
             style: state.style,
             chordStrumStyle: state.chordStrumStyle,
             tempoBpm: state.tempoBpm,
+            switchRatio: state.switchRatio,
             updatedAt: Date.now(),
           };
           state.savedChords = [item, ...state.savedChords].slice(0, 50);
@@ -4967,6 +5081,13 @@
             ? 'コード進行から、無理のないギターTAB譜へ'
             : '音階から、無理のないギターTAB譜へ';
 
+          if (els.btnSwitchFull) {
+            els.btnSwitchFull.textContent = isChord ? '標準 (1小節)' : '標準 (1拍)';
+            els.btnSwitchFull.classList.toggle('active', state.switchRatio === 1);
+            els.btnSwitchHalf.classList.toggle('active', state.switchRatio === 0.5);
+            els.btnSwitchQuarter.classList.toggle('active', state.switchRatio === 0.25);
+          }
+
           // Strum buttons
           renderStrumPatternButtons();
 
@@ -5169,6 +5290,11 @@
           });
 
           els.strumPatternButtons.addEventListener('click', (e) => {
+            const delBtn = e.target.closest('button[data-delete-strum]');
+            if (delBtn) {
+              deleteCustomStrumPattern(delBtn.dataset.deleteStrum);
+              return;
+            }
             const btn = e.target.closest('button[data-strum]');
             if (!btn) return;
             state.chordStrumStyle = btn.dataset.strum;
@@ -5352,6 +5478,24 @@
               startPlayback();
             }
           });
+
+          if (els.switchRatioGroup) {
+            els.switchRatioGroup.addEventListener('click', (e) => {
+              const btn = e.target.closest('button[data-ratio]');
+              if (!btn) return;
+              const nextRatio = Number(btn.dataset.ratio);
+              if (nextRatio !== 1 && nextRatio !== 0.5 && nextRatio !== 0.25) return;
+              state.switchRatio = nextRatio;
+              renderToolbarStates();
+              renderCustomStrumEditor();
+              if (state.isPlaying) {
+                stopPlayback();
+                startPlayback();
+              } else if (state.mode === 'chord') {
+                playActiveChordStep(state.activeChordIndex);
+              }
+            });
+          }
 
           els.toneSelect.addEventListener('change', (e) => {
             state.tone = e.target.value;
