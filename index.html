@@ -1115,6 +1115,175 @@
         background: #fef2f2;
         border-color: #fca5a5;
       }
+
+      .strum-card {
+        padding: 12px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .strum-header-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .strum-left {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .strum-custom-panel {
+        padding-top: 12px;
+        border-top: 1px solid var(--border-hairline);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .strum-maker-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .strum-maker-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .strum-name-input {
+        min-height: 36px;
+        padding: 4px 10px;
+        font-size: 12px;
+        width: 180px;
+        max-width: 100%;
+      }
+
+      .strum-brush-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .strum-brush-btn {
+        min-height: 32px;
+        padding: 4px 9px;
+        border-radius: 7px;
+        border: 1px solid var(--border-hairline);
+        background: #f8fafc;
+        font-size: 11px;
+        font-weight: 600;
+        color: #334155;
+        transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+      }
+
+      .strum-brush-btn:hover {
+        border-color: #7dd3fc;
+        background: #f0f9ff;
+      }
+
+      .strum-brush-btn.active {
+        background: #0f172a;
+        border-color: #0f172a;
+        color: #ffffff;
+      }
+
+      .strum-step-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      @media (min-width: 640px) {
+        .strum-step-grid {
+          grid-template-columns: repeat(8, minmax(0, 1fr));
+        }
+      }
+
+      .strum-step-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        min-height: 50px;
+        padding: 5px 4px;
+        border-radius: 8px;
+        border: 1px solid var(--border-hairline);
+        background: #ffffff;
+        transition: border-color 0.12s, transform 0.08s;
+      }
+
+      .strum-step-btn:hover {
+        border-color: #38bdf8;
+      }
+
+      .strum-step-btn.beat-start {
+        border-left: 3px solid #94a3b8;
+      }
+
+      .strum-step-beat {
+        font-size: 10px;
+        font-family: var(--font-mono);
+        color: var(--text-muted);
+      }
+
+      .strum-step-tok {
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+
+      .strum-step-btn.tok-down { background: #f0f9ff; border-color: #bae6fd; color: #0369a1; }
+      .strum-step-btn.tok-up { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+      .strum-step-btn.tok-mute { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+      .strum-step-btn.tok-pinch { background: #eef2ff; border-color: #c7d2fe; color: #4338ca; }
+      .strum-step-btn.tok-pick { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+      .strum-step-btn.tok-rest { background: #f8fafc; color: #94a3b8; }
+
+      .custom-strum-saved-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .custom-strum-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 8px;
+        border-radius: 8px;
+        border: 1px solid var(--border-hairline);
+        background: #f8fafc;
+        font-size: 12px;
+      }
+
+      .custom-strum-chip-del {
+        color: #b91c1c;
+        font-weight: 700;
+        font-size: 12px;
+        padding: 2px 4px;
+        border-radius: 4px;
+      }
+
+      .custom-strum-chip-del:hover {
+        background: #fee2e2;
+      }
     </style>
   </head>
   <body>
@@ -1215,14 +1384,61 @@
             </button>
           </div>
         </div>
+      </section>
 
-        <div id="strum-pattern-group" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px" hidden>
-          <span style="font-size: 12px; font-weight: 600; color: #334155">弾き方 (再生):</span>
-          <div id="strum-pattern-buttons" class="segmented" role="group" aria-label="ストロークパターン">
-            <button type="button" class="seg-btn active" data-strum="down">ダウン弾き (↓)</button>
-            <button type="button" class="seg-btn" data-strum="strum8">8ビートストローク</button>
-            <button type="button" class="seg-btn" data-strum="arpeggio">アルペジオ</button>
+      <!-- Strum & Picking Variations + Lightweight Custom Pattern Maker -->
+      <section id="strum-pattern-group" class="card strum-card" aria-label="弾き方バリエーションと自作パターン" hidden>
+        <div class="strum-header-row">
+          <div class="strum-left">
+            <span style="font-size: 12px; font-weight: 600; color: #334155; white-space: nowrap">弾き方 (再生):</span>
+            <div id="strum-pattern-buttons" class="segmented" role="group" aria-label="ストロークパターン"></div>
           </div>
+          <button
+            type="button"
+            id="btn-toggle-custom-strum"
+            class="btn-secondary"
+            style="min-height: 34px; font-size: 12px"
+            aria-expanded="false"
+            aria-controls="custom-strum-panel"
+          >
+            ＋ 弾き方を軽く作る
+          </button>
+        </div>
+
+        <div id="custom-strum-panel" class="strum-custom-panel" hidden>
+          <div class="strum-maker-top">
+            <div class="strum-maker-controls">
+              <input
+                id="custom-strum-name"
+                type="text"
+                maxlength="24"
+                class="select-input strum-name-input"
+                placeholder="名前 (例: 刻み8ビート)"
+                aria-label="自作する弾き方の名前"
+              />
+              <div class="segmented" role="group" aria-label="ステップ数">
+                <button type="button" id="btn-custom-len-8" class="seg-btn active" style="min-height: 30px; padding: 4px 8px">8ステップ</button>
+                <button type="button" id="btn-custom-len-16" class="seg-btn" style="min-height: 30px; padding: 4px 8px">16ステップ</button>
+              </div>
+              <button type="button" id="btn-tpl-strum8" class="btn-secondary" style="min-height: 32px; font-size: 11px">8ビート風</button>
+              <button type="button" id="btn-tpl-cutting" class="btn-secondary" style="min-height: 32px; font-size: 11px">カッティング風</button>
+              <button type="button" id="btn-tpl-arp" class="btn-secondary" style="min-height: 32px; font-size: 11px">アルペジオ風</button>
+              <button type="button" id="btn-tpl-clear" class="btn-secondary" style="min-height: 32px; font-size: 11px">休符リセット</button>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+              <button type="button" id="btn-test-custom-strum" class="btn-secondary" style="min-height: 34px; font-size: 12px">
+                ▶ この弾き方を試聴
+              </button>
+              <button type="button" id="btn-save-custom-strum" class="btn-primary" style="min-height: 34px; font-size: 12px; padding: 6px 12px">
+                マイ弾き方に保存
+              </button>
+            </div>
+          </div>
+
+          <div class="strum-brush-row" id="custom-strum-brushes" role="group" aria-label="ステップ入力ブラシ"></div>
+          <div class="strum-step-grid" id="custom-strum-grid" role="group" aria-label="弾き方ステップグリッド"></div>
+          <div id="custom-strum-feedback" aria-live="polite"></div>
+          <div id="custom-strum-saved-wrap" class="custom-strum-saved-row" hidden></div>
         </div>
       </section>
 
@@ -1556,6 +1772,7 @@
     </footer>
 
     <script id="tabcraft-saved-seed" type="application/json">[]</script>
+    <script id="tabcraft-custom-strums-seed" type="application/json">[]</script>
     <script>
       (() => {
         'use strict';
@@ -1799,7 +2016,56 @@
             };
           }
 
-          function playChord(frets, tuning, tone = 'acoustic', strumStyle = 'down', bpm = 108) {
+          function buildChuckBuffer(c, tone) {
+            const key = `chuck-${tone}`;
+            if (bufferCache.has(key)) return bufferCache.get(key);
+            const sr = c.sampleRate;
+            const len = Math.floor(sr * 0.065);
+            const buffer = c.createBuffer(1, len, sr);
+            const out = buffer.getChannelData(0);
+            let seed = tone === 'clean' ? 19381 : tone === 'nylon' ? 7411 : 12347;
+            const rand = () => {
+              seed = (seed * 9301 + 49297) % 233280;
+              return (seed / 233280) * 2 - 1;
+            };
+            let lp = 0;
+            let hpPrev = 0;
+            let hpOut = 0;
+            const lpAlpha = tone === 'nylon' ? 0.35 : tone === 'clean' ? 0.65 : 0.52;
+            for (let i = 0; i < len; i++) {
+              const t = i / sr;
+              const env = Math.exp(-t * 62);
+              const n = rand();
+              lp += lpAlpha * (n - lp);
+              hpOut = 0.85 * (hpOut + lp - hpPrev);
+              hpPrev = lp;
+              const thump = Math.sin(2 * Math.PI * 240 * t) * Math.exp(-t * 85) * 0.35;
+              out[i] = (hpOut * 0.65 + thump) * env;
+            }
+            bufferCache.set(key, buffer);
+            return buffer;
+          }
+
+          function playChuck(tone = 'acoustic', whenSec = 0, gainScale = 0.45) {
+            const c = unlock();
+            if (!c) return;
+            applyToneEQ(tone);
+            const startTime = Math.max(c.currentTime, whenSec || c.currentTime);
+            const buf = buildChuckBuffer(c, tone);
+            const src = c.createBufferSource();
+            src.buffer = buf;
+            const g = c.createGain();
+            g.gain.setValueAtTime(gainScale, startTime);
+            src.connect(g);
+            g.connect(bodyLowShelf);
+            src.start(startTime);
+            activeSources.push(src);
+            src.onended = () => {
+              activeSources = activeSources.filter((s) => s !== src);
+            };
+          }
+
+          function playChord(frets, tuning, tone = 'acoustic', strumStyleOrPattern = 'down', bpm = 108) {
             const c = unlock();
             if (!c) return;
             applyToneEQ(tone);
@@ -1814,7 +2080,7 @@
             if (soundedLowToHigh.length === 0) return;
 
             const t0 = c.currentTime + 0.005;
-            const eighthSec = 60 / bpm / 2;
+            const highSubset = soundedLowToHigh.slice(-Math.min(4, soundedLowToHigh.length)).reverse();
 
             const triggerStrum = (notes, baseTime, staggerSec, vel) => {
               notes.forEach((n, idx) => {
@@ -1822,46 +2088,58 @@
               });
             };
 
-            if (strumStyle === 'down') {
+            if (strumStyleOrPattern === 'down') {
               triggerStrum(soundedLowToHigh, t0, 0.022, 0.62);
               return;
             }
 
-            if (strumStyle === 'strum8') {
-              const highSubset = soundedLowToHigh.slice(-Math.min(4, soundedLowToHigh.length)).reverse();
-              // 8-beat acoustic strum: 1  2 &  & 4 &
-              const pattern = [
-                { slot: 0, dir: 'down', vel: 0.64 },
-                { slot: 2, dir: 'down', vel: 0.52 },
-                { slot: 3, dir: 'up', vel: 0.42 },
-                { slot: 5, dir: 'up', vel: 0.40 },
-                { slot: 6, dir: 'down', vel: 0.56 },
-                { slot: 7, dir: 'up', vel: 0.44 },
-              ];
-              pattern.forEach((p) => {
-                const when = t0 + p.slot * eighthSec;
-                if (p.dir === 'down') {
-                  triggerStrum(soundedLowToHigh, when, 0.017, p.vel);
-                } else {
-                  triggerStrum(highSubset, when, 0.014, p.vel);
-                }
-              });
+            const patternDef = typeof strumStyleOrPattern === 'object' && strumStyleOrPattern && Array.isArray(strumStyleOrPattern.steps)
+              ? strumStyleOrPattern
+              : null;
+
+            if (!patternDef) {
+              triggerStrum(soundedLowToHigh, t0, 0.022, 0.62);
               return;
             }
 
-            if (strumStyle === 'arpeggio') {
-              const bass = soundedLowToHigh[0];
-              const treble = soundedLowToHigh.slice(1);
-              const n0 = treble[0] || bass;
-              const n1 = treble[1] || n0;
-              const n2 = treble[treble.length - 1] || n1;
-              const nMid = treble[Math.max(0, treble.length - 2)] || n1;
-              const seq = [bass, n0, n1, n2, n1, nMid, n2, n1];
-              seq.forEach((n, slot) => {
-                const vel = slot === 0 ? 0.78 : slot === 3 || slot === 6 ? 0.68 : 0.60;
-                playNote(n.midi, n.stringIndex, tone, t0 + slot * eighthSec, vel);
-              });
-            }
+            const slotsPerBeat = patternDef.slotsPerBeat || 2;
+            const slotSec = 60 / bpm / slotsPerBeat;
+            const bassNote = soundedLowToHigh[0];
+            const lowMidNote = soundedLowToHigh[Math.min(1, soundedLowToHigh.length - 1)];
+            const midHighNote = soundedLowToHigh[Math.max(0, soundedLowToHigh.length - 2)];
+            const highNote = soundedLowToHigh[soundedLowToHigh.length - 1];
+
+            patternDef.steps.forEach((tok, slot) => {
+              if (!tok || tok === '-') return;
+              const when = t0 + slot * slotSec;
+              const isBeatHead = slot % slotsPerBeat === 0;
+              const isBackBeat = slotsPerBeat >= 2 && (slot === slotsPerBeat || slot === slotsPerBeat * 3);
+              const velBoost = isBeatHead ? 1.0 : 0.84;
+
+              if (tok === 'D') {
+                const stagger = slotsPerBeat >= 4 ? 0.012 : 0.017;
+                triggerStrum(soundedLowToHigh, when, stagger, (isBackBeat ? 0.62 : 0.56) * velBoost);
+              } else if (tok === 'U') {
+                const stagger = slotsPerBeat >= 4 ? 0.010 : 0.014;
+                triggerStrum(highSubset, when, stagger, 0.45 * velBoost);
+              } else if (tok === 'X') {
+                playChuck(tone, when, isBackBeat ? 0.52 : 0.38);
+              } else if (tok === 'P') {
+                playNote(bassNote.midi, bassNote.stringIndex, tone, when, 0.72);
+                if (highNote !== bassNote) playNote(highNote.midi, highNote.stringIndex, tone, when + 0.002, 0.62);
+                if (midHighNote !== bassNote && midHighNote !== highNote) {
+                  playNote(midHighNote.midi, midHighNote.stringIndex, tone, when + 0.004, 0.55);
+                }
+              } else if (tok === 'B') {
+                playNote(bassNote.midi, bassNote.stringIndex, tone, when, 0.74 * velBoost);
+              } else if (tok === 'L') {
+                playNote(lowMidNote.midi, lowMidNote.stringIndex, tone, when, 0.64 * velBoost);
+              } else if (tok === 'M') {
+                playNote(midHighNote.midi, midHighNote.stringIndex, tone, when, 0.64 * velBoost);
+              } else if (tok === 'H') {
+                playNote(highNote.midi, highNote.stringIndex, tone, when, 0.66 * velBoost);
+              }
+            });
           }
 
           function stopAll() {
@@ -3151,11 +3429,45 @@
         // =========================================================================
         // 3. APPLICATION STATE & RENDERING
         // =========================================================================
+        const STRUM_TOKENS = {
+          D: { symbol: '↓', label: 'ダウン', cls: 'tok-down' },
+          U: { symbol: '↑', label: 'アップ', cls: 'tok-up' },
+          X: { symbol: '✕', label: 'ミュート', cls: 'tok-mute' },
+          P: { symbol: '◎', label: '同時弾き', cls: 'tok-pinch' },
+          B: { symbol: 'B', label: 'ベース音', cls: 'tok-pick' },
+          L: { symbol: '低', label: '低中音', cls: 'tok-pick' },
+          M: { symbol: '中', label: '中音', cls: 'tok-pick' },
+          H: { symbol: '高', label: '高音', cls: 'tok-pick' },
+          '-': { symbol: '・', label: '伸ばす/休符', cls: 'tok-rest' },
+        };
+
+        const STRUM_CYCLE_ORDER = ['D', 'U', 'X', 'P', 'B', 'M', 'H', '-'];
+
+        const BUILT_IN_STRUMS = [
+          { id: 'down', label: 'ダウン弾き (↓)', beats: 2, slotsPerBeat: 2, steps: ['D', '-', '-', '-'] },
+          { id: 'beat4', label: '4ビート (↓ ↑)', beats: 4, slotsPerBeat: 2, steps: ['D', '-', 'D', 'U', 'D', '-', 'D', 'U'] },
+          { id: 'strum8', label: '8ビートストローク', beats: 4, slotsPerBeat: 2, steps: ['D', '-', 'D', 'U', '-', 'U', 'D', 'U'] },
+          { id: 'strum16', label: '16ビートストローク', beats: 4, slotsPerBeat: 4, steps: ['D', '-', 'D', 'U', '-', 'U', 'D', '-', 'D', 'U', '-', 'U', 'D', '-', 'D', 'U'] },
+          { id: 'cutting', label: 'カッティング (✕入)', beats: 4, slotsPerBeat: 4, steps: ['D', 'X', 'U', 'X', 'D', 'X', 'U', '-', 'X', 'D', 'X', 'U', 'X', 'U', 'D', 'X'] },
+          { id: 'reggae', label: '裏打ち (スカ/レゲエ)', beats: 4, slotsPerBeat: 2, steps: ['X', 'U', 'X', 'U', 'X', 'U', 'X', 'U'] },
+          { id: 'arpeggio', label: 'アルペジオ (8分)', beats: 4, slotsPerBeat: 2, steps: ['B', 'L', 'M', 'H', 'M', 'L', 'H', 'M'] },
+          { id: 'threefinger', label: 'スリーフィンガー', beats: 4, slotsPerBeat: 4, steps: ['P', '-', 'L', '-', 'B', '-', 'M', 'H', 'L', '-', 'M', '-', 'B', '-', 'H', 'M'] },
+          { id: 'bossa', label: 'ボサノバ風 (指弾き)', beats: 4, slotsPerBeat: 4, steps: ['P', '-', '-', 'M', 'B', '-', 'P', '-', '-', 'B', 'M', '-', 'P', '-', 'B', '-'] },
+        ];
+
         const state = {
           mode: 'chord', // 'melody' | 'chord'
           rawInput: PHRASE_PRESETS[0].notesText,
           chordRawInput: CHORD_PRESETS[0].chordsText,
-          chordStrumStyle: 'strum8', // 'down' | 'strum8' | 'arpeggio'
+          chordStrumStyle: 'strum8',
+          customStrums: [],
+          customStrumOpen: false,
+          customStrumBrush: 'cycle',
+          customStrumDraft: {
+            slotsPerBeat: 2,
+            beats: 4,
+            steps: ['D', '-', 'D', 'U', '-', 'U', 'D', 'U'],
+          },
           chordBuilderQuality: '',
           chordBuilderBass: '',
           chordEnharmonicMode: 'standard', // 'standard' | 'sharp'
@@ -3259,7 +3571,31 @@
           savedChordList: document.getElementById('saved-chord-list'),
           savedChordCount: document.getElementById('saved-chord-count'),
           savedSeedScript: document.getElementById('tabcraft-saved-seed'),
+          customStrumsSeedScript: document.getElementById('tabcraft-custom-strums-seed'),
+          btnToggleCustomStrum: document.getElementById('btn-toggle-custom-strum'),
+          customStrumPanel: document.getElementById('custom-strum-panel'),
+          customStrumName: document.getElementById('custom-strum-name'),
+          btnCustomLen8: document.getElementById('btn-custom-len-8'),
+          btnCustomLen16: document.getElementById('btn-custom-len-16'),
+          btnTplStrum8: document.getElementById('btn-tpl-strum8'),
+          btnTplCutting: document.getElementById('btn-tpl-cutting'),
+          btnTplArp: document.getElementById('btn-tpl-arp'),
+          btnTplClear: document.getElementById('btn-tpl-clear'),
+          btnTestCustomStrum: document.getElementById('btn-test-custom-strum'),
+          btnSaveCustomStrum: document.getElementById('btn-save-custom-strum'),
+          customStrumBrushes: document.getElementById('custom-strum-brushes'),
+          customStrumGrid: document.getElementById('custom-strum-grid'),
+          customStrumFeedback: document.getElementById('custom-strum-feedback'),
+          customStrumSavedWrap: document.getElementById('custom-strum-saved-wrap'),
         };
+
+        function getStrumPattern(strumId) {
+          return (
+            BUILT_IN_STRUMS.find((s) => s.id === strumId) ||
+            state.customStrums.find((s) => s.id === strumId) ||
+            BUILT_IN_STRUMS[2]
+          );
+        }
 
         function stopPlayback() {
           if (state.playTimer !== null) {
@@ -3276,11 +3612,16 @@
           const step = cSteps[idx];
           if (!step) return;
           const tuning = getEffectiveTuning(state.tuningId, state.capoFret);
+          const pat = typeof strumOverride === 'object'
+            ? strumOverride
+            : strumOverride === 'down'
+            ? 'down'
+            : getStrumPattern(strumOverride || state.chordStrumStyle);
           GuitarAudio.playChord(
             step.voicing.frets,
             tuning,
             state.tone,
-            strumOverride || state.chordStrumStyle,
+            pat,
             state.tempoBpm
           );
         }
@@ -3299,7 +3640,8 @@
             renderDynamicViews();
             playActiveChordStep(idx);
 
-            const beatsPerChord = state.chordStrumStyle === 'down' ? 2 : 4;
+            const pat = getStrumPattern(state.chordStrumStyle);
+            const beatsPerChord = pat ? pat.beats : 4;
             const intervalMs = Math.round((60 / state.tempoBpm) * beatsPerChord * 1000);
             state.playTimer = setInterval(() => {
               idx += 1;
@@ -3578,10 +3920,239 @@
               capoInputMode: item.capoInputMode === 'shape' ? 'shape' : 'concert',
               tuningId: typeof item.tuningId === 'string' && TUNINGS[item.tuningId] ? item.tuningId : 'standard',
               style: typeof item.style === 'string' ? item.style : 'low',
-              chordStrumStyle: item.chordStrumStyle === 'down' || item.chordStrumStyle === 'arpeggio' ? item.chordStrumStyle : 'strum8',
+              chordStrumStyle: typeof item.chordStrumStyle === 'string' && item.chordStrumStyle ? item.chordStrumStyle : 'strum8',
               tempoBpm: Math.max(50, Math.min(180, Number(item.tempoBpm) || 108)),
               updatedAt: Number(item.updatedAt) || Date.now(),
             }));
+        }
+
+        const CUSTOM_STRUMS_KEY = 'tabcraft.customStrums.v1';
+
+        function syncCustomStrumsSeed() {
+          if (!els.customStrumsSeedScript) return;
+          els.customStrumsSeedScript.textContent = JSON.stringify(state.customStrums).replace(/</g, '\\u003c');
+        }
+
+        function sanitizeCustomStrums(rawList) {
+          if (!Array.isArray(rawList)) return [];
+          return rawList
+            .filter((item) => item && typeof item.id === 'string' && Array.isArray(item.steps) && (item.steps.length === 8 || item.steps.length === 16))
+            .slice(0, 20)
+            .map((item) => ({
+              id: item.id,
+              label: typeof item.label === 'string' && item.label.trim() ? item.label.trim().slice(0, 24) : 'マイ弾き方',
+              beats: 4,
+              slotsPerBeat: item.steps.length === 16 ? 4 : 2,
+              steps: item.steps.map((tok) => (STRUM_TOKENS[tok] ? tok : '-')),
+              isCustom: true,
+            }));
+        }
+
+        function loadCustomStrums() {
+          let loaded = null;
+          try {
+            const raw = localStorage.getItem(CUSTOM_STRUMS_KEY);
+            if (raw !== null) {
+              loaded = sanitizeCustomStrums(JSON.parse(raw));
+            }
+          } catch (_) {}
+          if (loaded === null && els.customStrumsSeedScript) {
+            try {
+              loaded = sanitizeCustomStrums(JSON.parse((els.customStrumsSeedScript.textContent || '[]').trim()));
+            } catch (_) {
+              loaded = [];
+            }
+          }
+          state.customStrums = loaded || [];
+          syncCustomStrumsSeed();
+          renderStrumPatternButtons();
+          renderCustomStrumEditor();
+        }
+
+        function persistCustomStrums() {
+          try {
+            localStorage.setItem(CUSTOM_STRUMS_KEY, JSON.stringify(state.customStrums));
+          } catch (_) {}
+          syncCustomStrumsSeed();
+        }
+
+        function setCustomStrumFeedback(kind, message) {
+          if (!els.customStrumFeedback) return;
+          els.customStrumFeedback.innerHTML = '';
+          if (!message) return;
+          const div = document.createElement('div');
+          div.className = kind === 'error' ? 'alert-error' : 'alert-success';
+          div.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+          div.textContent = message;
+          els.customStrumFeedback.appendChild(div);
+        }
+
+        function renderStrumPatternButtons() {
+          if (!els.strumPatternButtons) return;
+          els.strumPatternButtons.innerHTML = '';
+          const all = [...BUILT_IN_STRUMS, ...state.customStrums];
+          all.forEach((pat) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `seg-btn${pat.id === state.chordStrumStyle ? ' active' : ''}`;
+            b.dataset.strum = pat.id;
+            b.textContent = pat.isCustom ? `★ ${pat.label}` : pat.label;
+            els.strumPatternButtons.appendChild(b);
+          });
+        }
+
+        function renderCustomStrumEditor() {
+          if (!els.customStrumPanel) return;
+          els.customStrumPanel.hidden = !state.customStrumOpen;
+          els.btnToggleCustomStrum.setAttribute('aria-expanded', String(state.customStrumOpen));
+          els.btnToggleCustomStrum.textContent = state.customStrumOpen ? '▲ 自作パネルを閉じる' : '＋ 弾き方を軽く作る';
+
+          const is16 = state.customStrumDraft.steps.length === 16;
+          els.btnCustomLen8.classList.toggle('active', !is16);
+          els.btnCustomLen16.classList.toggle('active', is16);
+
+          // Brush palette
+          els.customStrumBrushes.innerHTML = '';
+          const brushItems = [
+            { id: 'cycle', text: 'タップで順番切替' },
+            ...STRUM_CYCLE_ORDER.map((k) => ({ id: k, text: `${STRUM_TOKENS[k].symbol} ${STRUM_TOKENS[k].label}` })),
+          ];
+          brushItems.forEach((item) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `strum-brush-btn${state.customStrumBrush === item.id ? ' active' : ''}`;
+            b.textContent = item.text;
+            b.addEventListener('click', () => {
+              state.customStrumBrush = item.id;
+              renderCustomStrumEditor();
+            });
+            els.customStrumBrushes.appendChild(b);
+          });
+
+          // Step buttons
+          els.customStrumGrid.innerHTML = '';
+          const slotsPerBeat = is16 ? 4 : 2;
+          const subLabels8 = ['1', '&', '2', '&', '3', '&', '4', '&'];
+          const subLabels16 = ['1', 'e', '&', 'a', '2', 'e', '&', 'a', '3', 'e', '&', 'a', '4', 'e', '&', 'a'];
+          const labels = is16 ? subLabels16 : subLabels8;
+
+          state.customStrumDraft.steps.forEach((tok, idx) => {
+            const info = STRUM_TOKENS[tok] || STRUM_TOKENS['-'];
+            const isBeatStart = idx % slotsPerBeat === 0;
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `strum-step-btn ${info.cls}${isBeatStart ? ' beat-start' : ''}`;
+            b.dataset.stepIdx = String(idx);
+            b.setAttribute('aria-label', `${labels[idx]}: ${info.label}`);
+            b.innerHTML = `<span class="strum-step-beat">${labels[idx]}</span><span class="strum-step-tok">${info.symbol}</span>`;
+            b.addEventListener('click', () => {
+              let nextTok = tok;
+              if (state.customStrumBrush === 'cycle') {
+                const curPos = STRUM_CYCLE_ORDER.indexOf(tok);
+                nextTok = STRUM_CYCLE_ORDER[(curPos + 1) % STRUM_CYCLE_ORDER.length];
+              } else {
+                nextTok = state.customStrumBrush;
+              }
+              state.customStrumDraft.steps[idx] = nextTok;
+              renderCustomStrumEditor();
+            });
+            els.customStrumGrid.appendChild(b);
+          });
+
+          // Saved custom patterns chips
+          els.customStrumSavedWrap.innerHTML = '';
+          if (state.customStrums.length === 0) {
+            els.customStrumSavedWrap.hidden = true;
+          } else {
+            els.customStrumSavedWrap.hidden = false;
+            const prefix = document.createElement('span');
+            prefix.style.cssText = 'font-size:11px;font-weight:600;color:#475569';
+            prefix.textContent = '保存済みマイ弾き方:';
+            els.customStrumSavedWrap.appendChild(prefix);
+
+            state.customStrums.forEach((cs) => {
+              const chip = document.createElement('div');
+              chip.className = 'custom-strum-chip';
+
+              const loadBtn = document.createElement('button');
+              loadBtn.type = 'button';
+              loadBtn.style.cssText = 'font-weight:600;color:#0369a1;font-size:12px';
+              loadBtn.textContent = `★ ${cs.label}`;
+              loadBtn.setAttribute('aria-label', `${cs.label} を読み込んで編集`);
+              loadBtn.addEventListener('click', () => {
+                state.chordStrumStyle = cs.id;
+                state.customStrumDraft = {
+                  slotsPerBeat: cs.slotsPerBeat,
+                  beats: 4,
+                  steps: [...cs.steps],
+                };
+                els.customStrumName.value = cs.label;
+                renderToolbarStates();
+                renderCustomStrumEditor();
+                playActiveChordStep(state.activeChordIndex, cs);
+              });
+
+              const delBtn = document.createElement('button');
+              delBtn.type = 'button';
+              delBtn.className = 'custom-strum-chip-del';
+              delBtn.textContent = '×';
+              delBtn.setAttribute('aria-label', `${cs.label} を削除`);
+              delBtn.addEventListener('click', () => {
+                state.customStrums = state.customStrums.filter((x) => x.id !== cs.id);
+                if (state.chordStrumStyle === cs.id) {
+                  state.chordStrumStyle = 'strum8';
+                }
+                persistCustomStrums();
+                renderToolbarStates();
+                renderCustomStrumEditor();
+              });
+
+              chip.appendChild(loadBtn);
+              chip.appendChild(delBtn);
+              els.customStrumSavedWrap.appendChild(chip);
+            });
+          }
+        }
+
+        function setCustomDraftLength(targetLen) {
+          const cur = state.customStrumDraft.steps;
+          if (cur.length === targetLen) return;
+          if (targetLen === 16) {
+            const expanded = [];
+            cur.forEach((t) => expanded.push(t, '-'));
+            state.customStrumDraft = { slotsPerBeat: 4, beats: 4, steps: expanded };
+          } else {
+            const shrunk = [];
+            for (let i = 0; i < 16; i += 2) shrunk.push(cur[i] || '-');
+            state.customStrumDraft = { slotsPerBeat: 2, beats: 4, steps: shrunk };
+          }
+          renderCustomStrumEditor();
+        }
+
+        function saveCustomStrumPattern() {
+          const steps = [...state.customStrumDraft.steps];
+          if (!steps.some((t) => t !== '-')) {
+            setCustomStrumFeedback('error', '少なくとも1つ以上の弾き方（↓・↑・Bなど）を入れてください。');
+            return;
+          }
+          const rawName = els.customStrumName.value.trim();
+          const label = (rawName || `マイ弾き方 ${state.customStrums.length + 1}`).slice(0, 24);
+          const item = {
+            id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+            label,
+            beats: 4,
+            slotsPerBeat: steps.length === 16 ? 4 : 2,
+            steps,
+            isCustom: true,
+          };
+          state.customStrums = [item, ...state.customStrums].slice(0, 20);
+          state.chordStrumStyle = item.id;
+          persistCustomStrums();
+          els.customStrumName.value = '';
+          renderToolbarStates();
+          renderCustomStrumEditor();
+          setCustomStrumFeedback('success', `「${item.label}」を保存しました`);
+          playActiveChordStep(state.activeChordIndex, item);
         }
 
         function loadSavedChords() {
@@ -3658,7 +4229,8 @@
             chordsEl.className = 'saved-chord-chords';
             chordsEl.textContent = item.chordsText;
 
-            const strumLabel = item.chordStrumStyle === 'down' ? '単発' : item.chordStrumStyle === 'arpeggio' ? 'アルペジオ' : '8ビート';
+            const patObj = getStrumPattern(item.chordStrumStyle);
+            const strumLabel = patObj ? patObj.label : '8ビート';
             const capoLabel = item.capoFret > 0
               ? `Capo ${item.capoFret}F (${item.capoInputMode === 'shape' ? '形優先' : '実音'})`
               : 'カポなし';
@@ -4396,9 +4968,7 @@
             : '音階から、無理のないギターTAB譜へ';
 
           // Strum buttons
-          els.strumPatternButtons.querySelectorAll('button').forEach((b) => {
-            b.classList.toggle('active', b.dataset.strum === state.chordStrumStyle);
-          });
+          renderStrumPatternButtons();
 
           // Chord quality buttons
           els.chordQualityButtons.querySelectorAll('button').forEach((b) => {
@@ -4608,6 +5178,46 @@
             } else {
               renderToolbarStates();
               playActiveChordStep(state.activeChordIndex);
+            }
+          });
+
+          els.btnToggleCustomStrum.addEventListener('click', () => {
+            state.customStrumOpen = !state.customStrumOpen;
+            renderCustomStrumEditor();
+          });
+
+          els.btnCustomLen8.addEventListener('click', () => setCustomDraftLength(8));
+          els.btnCustomLen16.addEventListener('click', () => setCustomDraftLength(16));
+
+          els.btnTplStrum8.addEventListener('click', () => {
+            state.customStrumDraft = { slotsPerBeat: 2, beats: 4, steps: ['D', '-', 'D', 'U', '-', 'U', 'D', 'U'] };
+            renderCustomStrumEditor();
+          });
+          els.btnTplCutting.addEventListener('click', () => {
+            state.customStrumDraft = { slotsPerBeat: 4, beats: 4, steps: ['D', 'X', 'U', 'X', 'D', 'X', 'U', '-', 'X', 'D', 'X', 'U', 'X', 'U', 'D', 'X'] };
+            renderCustomStrumEditor();
+          });
+          els.btnTplArp.addEventListener('click', () => {
+            state.customStrumDraft = { slotsPerBeat: 2, beats: 4, steps: ['B', 'L', 'M', 'H', 'M', 'L', 'H', 'M'] };
+            renderCustomStrumEditor();
+          });
+          els.btnTplClear.addEventListener('click', () => {
+            const len = state.customStrumDraft.steps.length;
+            state.customStrumDraft = { slotsPerBeat: len === 16 ? 4 : 2, beats: 4, steps: Array(len).fill('-') };
+            state.customStrumDraft.steps[0] = 'D';
+            renderCustomStrumEditor();
+          });
+
+          els.btnTestCustomStrum.addEventListener('click', () => {
+            stopPlayback();
+            playActiveChordStep(state.activeChordIndex, state.customStrumDraft);
+          });
+
+          els.btnSaveCustomStrum.addEventListener('click', saveCustomStrumPattern);
+          els.customStrumName.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              saveCustomStrumPattern();
             }
           });
 
@@ -4922,10 +5532,13 @@
 
           els.btnDownloadHtml.addEventListener('click', () => {
             syncSavedSeedScript();
+            syncCustomStrumsSeed();
             const clone = document.documentElement.cloneNode(true);
             clone.querySelectorAll('script[src*="/@vite/"], script[src*="/@react-refresh"]').forEach((el) => el.remove());
             const fb = clone.querySelector('#save-chord-feedback');
             if (fb) fb.innerHTML = '';
+            const cfb = clone.querySelector('#custom-strum-feedback');
+            if (cfb) cfb.innerHTML = '';
             const htmlDoc = '<!doctype html>\n' + clone.outerHTML;
             const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
             const url = URL.createObjectURL(blob);
@@ -4941,6 +5554,7 @@
 
         // Boot
         initStaticControls();
+        loadCustomStrums();
         loadSavedChords();
         bindEvents();
         els.noteInput.value = state.rawInput;
